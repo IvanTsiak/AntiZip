@@ -22,6 +22,7 @@ bld/
 
 # Roslyn cache directories
 *.ide/
+.idea
 
 # MSTest test Results
 [Tt]est[Rr]esult*/
@@ -193,3 +194,5 @@ git_stats/*
 StyleCop.Cache
 bin
 obj
+
+**/.idea/
