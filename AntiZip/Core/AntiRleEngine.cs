@@ -11,7 +11,7 @@ public class AntiRleEngine : IAntiCompressionAlgorithm
     private IEnumerable<(byte Value, int Count)> EnumerableRuns(Stream stream)
     {
         int currentByte = stream.ReadByte();
-        if (currentByte != -1)
+        if (currentByte == -1)
         {
             yield break;
         }
@@ -48,15 +48,16 @@ public class AntiRleEngine : IAntiCompressionAlgorithm
             throw new ArgumentException("multiplier must be greater than 1");
         }
         
-        using var bufferedInput = new BufferedStream(input);
-        using var bufferedOutput = new BufferedStream(output);
+        var bufferedInput = new BufferedStream(input);
+        var bufferedOutput = new BufferedStream(output);
         
-        using var writer = new BinaryWriter(bufferedOutput, Encoding.UTF8, leaveOpen: true);
-        
-        writer.Write(Constants.Signature);
-        writer.Write(AlgorithmId);
-        writer.Write(multiplier);
-        writer.Flush();
+        using (var writer = new BinaryWriter(bufferedOutput, Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(Constants.Signature);
+            writer.Write(AlgorithmId);
+            writer.Write(multiplier);
+            writer.Flush();
+        }
 
         foreach (var run in EnumerableRuns(bufferedInput))
         {
@@ -67,12 +68,14 @@ public class AntiRleEngine : IAntiCompressionAlgorithm
                 bufferedOutput.WriteByte(run.Value);
             }
         }
+        
+        bufferedOutput.Flush();
     }
 
     public void Deflate(Stream input, Stream output)
     {
-        using var bufferedInput = new BufferedStream(input);
-        using var bufferedOutput = new BufferedStream(output);
+        var bufferedInput = new BufferedStream(input);
+        var bufferedOutput = new BufferedStream(output);
         
         using var reader = new BinaryReader(bufferedInput, Encoding.UTF8, leaveOpen: true);
         
@@ -113,5 +116,7 @@ public class AntiRleEngine : IAntiCompressionAlgorithm
                 bufferedOutput.WriteByte(run.Value);
             }
         }
+        
+        bufferedOutput.Flush();
     }
 }
